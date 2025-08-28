@@ -5,9 +5,12 @@ import { IoClose, IoMenu } from "react-icons/io5";
 import clsx from "clsx";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useSession, signOut } from "next-auth/react";
 
 const Navlink = () => {
   const [open, setOpen] = useState(false);
+  const { data: session } = useSession();
+
   return (
     <>
       <button
@@ -52,27 +55,41 @@ const Navlink = () => {
               Contact
             </Link>
           </li>
-          <li>
-            <Link
-              href={"/myrent"}
-              className="block py-2 px-3 text-gray-800 hover:bg-gray-100 rounded-md md:hover:bg-transparent md:p-0"
-            >
-              My Rent
-            </Link>
-          </li>
-          <li>
-            <Link
-              href={"/admin/dashboard"}
-              className="block py-2 px-3 text-gray-800 hover:bg-gray-100 rounded-md md:hover:bg-transparent md:p-0"
-            >
-              Dashboard
-            </Link>
-          </li>
-          <li className="pt-4 md:pt-0">
-            <Link href={"/login"}>
-              <Button>Login</Button>
-            </Link>
-          </li>
+          {session && (
+            <>
+              <li>
+                <Link
+                  href={"/myrent"}
+                  className="block py-2 px-3 text-gray-800 hover:bg-gray-100 rounded-md md:hover:bg-transparent md:p-0"
+                >
+                  My Rent
+                </Link>
+              </li>
+              {session.user.role === "admin" && (
+                <li>
+                  <Link
+                    href={"/admin/dashboard"}
+                    className="block py-2 px-3 text-gray-800 hover:bg-gray-100 rounded-md md:hover:bg-transparent md:p-0"
+                  >
+                    Dashboard
+                  </Link>
+                </li>
+              )}
+            </>
+          )}
+          {session ? (
+            <li className="pt-4 md:pt-0">
+              <Button onClick={() => signOut()} variant={"destructive"}>
+                Logout
+              </Button>
+            </li>
+          ) : (
+            <li className="pt-4 md:pt-0">
+              <Link href={"/login"}>
+                <Button>Login</Button>
+              </Link>
+            </li>
+          )}
         </ul>
       </div>
     </>
